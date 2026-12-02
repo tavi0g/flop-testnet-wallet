@@ -2,6 +2,8 @@
 
 # FLOP Testnet Wallet (unofficial)
 
+**⬇ [Download the latest version](https://github.com/tavi0g/flop-testnet-wallet/releases/latest)** · then see [Install](#install)
+
 A small browser extension for the **FLOP testnet**: create or import a wallet, see its balance and vouchers, claim testnet FLOP from the faucet, send FLOP, and take back FLOP left in a stuck compute channel.
 
 > **This is not a Flop Labs product.** It is independent community software. It is not affiliated with, endorsed by, or supported by Flop Labs or the FLOP Network. "FLOP" is used here only to name the network the extension talks to. Use it at your own risk.
@@ -27,7 +29,7 @@ Testnet FLOP is a test token with no monetary value. Vouchers record testnet act
 
 Chrome, Edge, Brave and other Chromium browsers:
 
-1. Download `flop-testnet-wallet-<version>.zip` from the releases page and unzip it, or build `dist/` yourself (see below).
+1. Open the [latest release](https://github.com/tavi0g/flop-testnet-wallet/releases/latest), download `flop-testnet-wallet-<version>.zip` under **Assets**, and unzip it. (Or build `dist/` yourself, see below.)
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Press **Load unpacked** and choose the unzipped folder (or `dist/`).
 4. On first install a tab opens to import a wallet. After that, click the extension's icon in the toolbar (pin it for quick access) to open the popup.
@@ -62,6 +64,9 @@ Nothing else is contacted. There is no analytics and no server of this project.
 | Fee of a transfer | the runtime's fee query (`paymentInfo`) for the exact transfer, before anything is signed |
 
 ## Build from source
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed, so the zip on the release page is built from the code in this repository.
+
 
 Node.js 20 or newer. The build bundles everything into one script; the extension loads nothing from the network except the chain data listed above.
 
