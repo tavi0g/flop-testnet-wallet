@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "FLOP Testnet Wallet (unofficial)",
+  "short_name": "FLOP Wallet",
+  "version": "0.3.0",
+  "description": "Import a FLOP testnet wallet, see its balance and vouchers, and send FLOP. Community software, not a Flop Labs product.",
+  "action": {
+    "default_title": "FLOP Testnet Wallet",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://testnet.flopscan.io/*",
+    "https://faucet.flop.network/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

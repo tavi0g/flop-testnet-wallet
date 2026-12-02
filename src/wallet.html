@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLOP Testnet Wallet</title>
+<link rel="stylesheet" href="wallet.css" />
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img class="mark" src="icon128.png" alt="" /><div><h1>FLOP Testnet Wallet</h1><small>unofficial · not a Flop Labs product</small></div></div>
+    <div class="head-right"><div class="net" id="net"><i></i><span id="netText">connecting…</span></div><button class="icon-btn popup-only" id="openTab" title="Open in a tab">⤢</button></div>
+  </header>
+
+  <section class="card" id="walletBar" hidden>
+    <label for="walletPick">Wallet</label>
+    <div class="row"><select id="walletPick"></select><button class="btn ghost" id="addBtn">＋ Add wallet</button></div>
+  </section>
+
+  <section class="card" id="empty" hidden>
+    <h2>No wallet yet</h2>
+    <p>Import your FLOP wallet to see its balance and vouchers and to send FLOP. The wallet's key stays <b>encrypted</b> in this browser; its password is asked only when you send.</p>
+    <p class="popup-only">Importing opens in a tab, because choosing a file would close this popup.</p>
+    <div class="row"><button class="btn primary" id="emptyCreate">＋ Create a new wallet</button><button class="btn primary" id="emptyAdd">Import a wallet</button></div>
+  </section>
+
+  <section class="card" id="overview" hidden>
+    <div class="addr"><code id="addr"></code><button class="btn ghost sm" id="copyAddr">Copy</button><a class="btn ghost sm" id="explorerLink" target="_blank" rel="noopener">Explorer ↗</a></div>
+    <div class="stats">
+      <div class="stat main"><span>Balance</span><b id="bal">–</b><small>FLOP</small></div>
+      <div class="stat"><span>Agent vouchers</span><b id="vAgent">–</b><small id="vOther"></small></div>
+      <div class="stat"><span>Transactions sent</span><b id="nonce">–</b><small id="updated"></small></div>
+    </div>
+    <div class="row"><button class="btn ghost sm" id="refresh">↻ Refresh</button><span class="tag" id="watchTag" hidden>watch-only · no key</span><span class="spacer"></span><button class="btn ghost sm page-only" id="exportBtn">⬇ Back up wallet</button><button class="btn ghost sm danger page-only" id="removeBtn">Remove from extension</button><button class="btn ghost sm popup-only" id="manageBtn">Manage wallets ↗</button></div>
+    <p class="note" id="readErr" hidden></p>
+  </section>
+
+  <section class="card" id="send" hidden>
+    <h2>Send FLOP</h2>
+    <label for="to">Recipient address</label>
+    <input id="to" autocomplete="off" spellcheck="false" placeholder="5…" />
+    <label for="amount">Amount (FLOP)</label>
+    <div class="row"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.0" /><button class="btn ghost sm" id="maxBtn">Max</button></div>
+    <p class="note" id="feeNote">The network fee is calculated when you press Review.</p>
+    <button class="btn primary" id="review">Review transfer</button>
+    <div class="confirm" id="confirm" hidden>
+      <h3>Check before sending</h3>
+      <table>
+        <tr><td>From</td><td><code id="cFrom"></code></td></tr>
+        <tr><td>To</td><td><code id="cTo"></code></td></tr>
+        <tr><td>Amount</td><td><b id="cAmount"></b></td></tr>
+        <tr><td>Network fee (estimate)</td><td id="cFee"></td></tr>
+        <tr><td>Left in the wallet</td><td id="cLeft"></td></tr>
+      </table>
+      <p class="note warn" id="cWarn" hidden></p>
+      <label for="pass">Wallet password</label>
+      <input id="pass" type="password" autocomplete="off" />
+      <div class="row"><button class="btn primary" id="sendBtn">Sign and send</button><button class="btn ghost" id="cancelBtn">Cancel</button></div>
+      <p class="note">An on-chain transfer cannot be undone. Check the recipient address carefully.</p>
+      <p class="note warn popup-only">Keep this popup open until the transfer is final. For a calmer view, use ⤢ to open the wallet in a tab.</p>
+    </div>
+    <div class="result" id="result" hidden></div>
+  </section>
+
+  <section class="card" id="faucet" hidden>
+    <h2>Get testnet FLOP</h2>
+    <p>The official testnet faucet pays a wallet <b>1 FLOP</b> on its first claim, then <b>10 FLOP</b> per 24 hours once the previous grant has paid a miner for inference. The claim is signed with this wallet's key.</p>
+    <div class="row"><input id="fcPass" type="password" autocomplete="off" placeholder="Wallet password" /><button class="btn primary" id="fcGo">Claim from faucet</button><button class="btn ghost" id="fcStop" hidden>Stop</button></div>
+    <div class="result" id="fcResult" hidden></div>
+  </section>
+
+  <section class="card" id="stuck" hidden>
+    <h2>Stuck FLOP</h2>
+    <p>A paid session that ended badly can leave its escrow in a compute channel. Once the channel is past its deadline, the chain lets the wallet that opened it take the escrow back (a small fee applies).</p>
+    <button class="btn ghost" id="stCheck">Check this wallet's channels</button>
+    <div id="stList"></div>
+    <div class="row" id="stSendRow" hidden><input id="stPass" type="password" autocomplete="off" placeholder="Wallet password" /><button class="btn primary" id="stGo">Take back</button></div>
+    <div class="result" id="stResult" hidden></div>
+  </section>
+
+  <section class="card" id="history" hidden>
+    <h2>Recent transactions <small class="muted">from the explorer</small></h2>
+    <div id="txs"></div>
+  </section>
+
+  <section class="card" id="importCard" hidden>
+    <h2>Add a wallet</h2>
+    <div class="tabs"><button class="tab on" data-tab="create">Create new</button><button class="tab" data-tab="file">Backup file (.json)</button><button class="tab" data-tab="secret">Seed or phrase</button><button class="tab" data-tab="watch">Watch an address</button></div>
+    <div data-pane="create">
+      <p>A new wallet comes with a <b>12-word recovery phrase</b>. Write it down on paper and keep it offline: it is the only way to get this wallet back on another computer. Anyone who has it controls the wallet.</p>
+      <button class="btn primary" id="crGen">Generate a recovery phrase</button>
+      <div id="crStep2" hidden>
+        <ol class="words" id="crWords"></ol>
+        <div class="row"><button class="btn ghost sm" id="crCopy">Copy phrase</button><button class="btn ghost sm" id="crRegen">Generate another</button></div>
+        <label class="check"><input type="checkbox" id="crSaved" /><span>I wrote these 12 words down and keep them somewhere safe</span></label>
+        <label for="crPass">Set a password for this wallet (at least 8 characters)</label>
+        <input id="crPass" type="password" autocomplete="new-password" />
+        <label for="crPass2">Repeat the password</label>
+        <input id="crPass2" type="password" autocomplete="new-password" />
+        <p class="note">Key type: ed25519, the key type behind a did:key identity. The same phrase imports as ed25519 in other FLOP tools.</p>
+        <button class="btn primary" id="crGo" disabled>Create wallet</button>
+      </div>
+    </div>
+    <div data-pane="file" hidden>
+      <p>A Polkadot-style JSON keystore: a wallet file of the official <code>flop</code> CLI, or a backup exported by a tool that uses the same format. The file is already encrypted; the extension stores it as it is.</p>
+      <input type="file" id="imFile" accept=".json,application/json" />
+      <label for="imFilePass">Password of the file</label>
+      <input id="imFilePass" type="password" autocomplete="off" />
+      <button class="btn primary" id="imFileGo">Import from file</button>
+    </div>
+    <div data-pane="secret" hidden>
+      <p>Paste a seed (64 hex characters) or a 12–24 word recovery phrase. It is encrypted at once with the password you set below; no unencrypted copy is kept.</p>
+      <textarea id="imSecret" rows="3" spellcheck="false" autocomplete="off" placeholder="0x… or words separated by spaces"></textarea>
+      <label for="imType">Key type</label>
+      <select id="imType"><option value="ed25519">ed25519 · the key type behind a did:key identity</option><option value="sr25519">sr25519 · default of the flop CLI</option></select>
+      <label for="imNewPass">Set a password for this wallet (at least 8 characters)</label>
+      <input id="imNewPass" type="password" autocomplete="off" />
+      <label for="imNewPass2">Repeat the password</label>
+      <input id="imNewPass2" type="password" autocomplete="off" />
+      <button class="btn primary" id="imSecretGo">Import wallet</button>
+    </div>
+    <div data-pane="watch" hidden>
+      <p>Only look at the balance and vouchers of an address. There is no key, so nothing can be sent from it.</p>
+      <input id="imWatch" autocomplete="off" spellcheck="false" placeholder="5…" />
+      <button class="btn primary" id="imWatchGo">Watch this address</button>
+    </div>
+    <p class="note warn" id="imErr" hidden></p>
+    <button class="btn ghost" id="imCancel">Close</button>
+  </section>
+
+  <footer class="popup-only">Unofficial community software · not a Flop Labs product · testnet FLOP has no value</footer>
+  <footer class="page-only">Unofficial community software, not affiliated with or endorsed by Flop Labs. Testnet FLOP is a test token with no value. Vouchers record testnet activity and cannot be transferred. The extension talks only to the node <code>testnet.flop.network</code>, the explorer <code>testnet.flopscan.io</code> and the faucet <code>faucet.flop.network</code>.</footer>
+</main>
+<div id="toast" hidden></div>
+<script src="wallet.js"></script>
+</body>
+</html>
